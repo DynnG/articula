@@ -37,6 +37,8 @@ On Practice, press Emma’s voice preview to hear “Hi! Maybe we could go for c
 
 The browser animates a small 2D mouth rig against the audio playback clock. It blends closed lips, open and wide vowels, two rounded vowel shapes, and a lower-lip bite for F/V. Gestures and blinking use separate animation states. The Edge fallback uses word timestamps and pronunciation dictionary entries to estimate phoneme timing. Words outside the dictionary may have no mouth cues.
 
+Ava’s preview and greeting use a bundled Edge clip with Rhubarb cues. Live replies use Edge’s word timings to avoid waiting for a second analysis pass. To generate Rhubarb cues for new clips through the speech endpoint, install `imageio-ffmpeg` and add Rhubarb to `PATH` or set `RHUBARB_PATH`. For an Ava request that accepts JSON, omit the `lipSync` field to use Rhubarb when available.
+
 ### Optional Azure Speech timing for Emma
 
 Install the Azure Speech SDK into the same environment as the server.

@@ -3,6 +3,9 @@ import base64
 import asyncio
 import json
 import os
+import shutil
+import subprocess
+from tempfile import TemporaryDirectory
 from functools import lru_cache
 from xml.sax.saxutils import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -17,6 +20,8 @@ ASSETS = {
     "/assets/Emma-emotes.png": ("assets/Emma-emotes.png", "image/png"),
     "/assets/Emma-neutral.png": ("assets/Emma-neutral.png", "image/png"),
     "/assets/partner-ava.webp": ("assets/partner-ava.webp", "image/webp"),
+    "/assets/Ava-blink.svg": ("assets/Ava-blink.svg", "image/svg+xml"),
+    "/assets/Ava-greeting.json": ("assets/Ava-greeting.json", "application/json"),
     "/assets/partner-emma.webp": ("assets/partner-emma.webp", "image/webp"),
     "/assets/partner-guy.webp": ("assets/partner-guy.webp", "image/webp"),
     "/assets/partner-milo.webp": ("assets/partner-milo.webp", "image/webp"),
@@ -85,7 +90,7 @@ async def edge_speech(text, voice):
     async for chunk in stream.stream():
         if chunk["type"] == "audio":
             audio.extend(chunk["data"])
-        elif chunk["type"] == "WordBoundary" and voice == "Emma":
+        elif chunk["type"] == "WordBoundary" and voice in ("Emma", "Ava"):
             cues.extend(estimate_mouths(chunk["text"], chunk["offset"] / 10000, chunk["duration"] / 10000))
     if not audio:
         raise RuntimeError("Empty audio stream")
@@ -112,6 +117,26 @@ def azure_speech(text, voice, key, region):
     if result.reason != speechsdk.ResultReason.SynthesizingAudioCompleted or not result.audio_data or not cues:
         raise RuntimeError("Azure audio or visemes unavailable")
     return result.audio_data, sorted(cues, key=lambda cue: cue[0]), "azure-viseme"
+
+
+def rhubarb_mouths(audio, text, executable):
+    import imageio_ffmpeg
+
+    shapes = dict(zip("ABCDEFGHX", ("closed", "ee", "eh", "ah", "oh", "oo", "fv", "eh", "rest")))
+    with TemporaryDirectory() as directory:
+        wav = Path(directory) / "speech.wav"
+        dialog = Path(directory) / "dialog.txt"
+        dialog.write_text(text, encoding="utf-8")
+        subprocess.run(
+            [imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", "pipe:0", "-ac", "1", str(wav)],
+            input=audio, capture_output=True, check=True, timeout=10,
+        )
+        result = subprocess.run(
+            [executable, "-f", "json", "--extendedShapes", "GHX", "-d", str(dialog), str(wav)],
+            capture_output=True, check=True, timeout=15,
+        )
+        cues = json.loads(result.stdout)["mouthCues"]
+    return [[round(cue["start"] * 1000), shapes[cue["value"]]] for cue in cues]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -160,6 +185,14 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception as error:
                     self.log_error("Falling back from Azure Speech (%s)", type(error).__name__)
             audio, cues, source = result or asyncio.run(asyncio.wait_for(edge_speech(text, voice), timeout=12))
+            rhubarb = os.getenv("RHUBARB_PATH") or shutil.which("rhubarb")
+            if voice == "Ava" and body.get("lipSync") != "word" and rhubarb and self.headers.get("Accept") == "application/json":
+                try:
+                    analyzed = rhubarb_mouths(audio, text, rhubarb)
+                    if analyzed:
+                        cues, source = analyzed, "rhubarb"
+                except (ImportError, OSError, subprocess.SubprocessError, ValueError, KeyError, RuntimeError) as error:
+                    self.log_error("Falling back from Rhubarb (%s)", type(error).__name__)
         except Exception as error:
             self.log_error("Speech service unavailable (%s)", type(error).__name__)
             self.respond(503, "application/json", b'{"error":"Selected voice unavailable"}')

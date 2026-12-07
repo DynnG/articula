@@ -37,6 +37,12 @@ let saved = true;
 const emmaPortrait = new Image();
 emmaPortrait.src = '/assets/Emma-neutral.png';
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const avaPortrait = new Image();
+avaPortrait.src = '/assets/partner-ava.webp';
+const talkingPortraits = {
+  Emma: { image: emmaPortrait, x: .5, y: .439 },
+  Ava: { image: avaPortrait, x: .514, y: .437, patch: [82, 34], scale: [.78, .51], softness: .65, fullLips: true },
+};
 let mouthFrame = 0;
 
 const mouths = {
@@ -44,13 +50,23 @@ const mouths = {
   ee: [37, 6, 4], oh: [26, 28, 0, 0, 1], oo: [15, 15, 0, 0, 1], fv: [27, 5, 6], tongue: [28, 10, 2, 1],
 };
 
-function mouthAt(cues, time) {
+const avaMouths = {
+  rest: [34, 0, 0], closed: [31, 0, 0],
+  ah: [27, 29, 2, .85],
+  eh: [32, 19, 4, .40],
+  ee: [34, 9, 7],
+  oh: [18, 26, 0, .55, 1],
+  oo: [20, 7, 0, 0, 1],
+  fv: [28, 5, 6], tongue: [28, 10, 2, 1],
+};
+
+function mouthAt(cues, time, shapes) {
   let i = cues.findIndex(([offset]) => offset > time);
   if (i === -1) i = cues.length;
-  if (i === 0) return mouths.rest;
+  if (i === 0) return shapes.rest;
   const [offset, shape] = cues[i - 1];
-  const previous = mouths[cues[i - 2]?.[1]] ?? mouths.rest;
-  const target = mouths[shape] ?? mouths.rest;
+  const previous = shapes[cues[i - 2]?.[1]] ?? shapes.rest;
+  const target = shapes[shape] ?? shapes.rest;
   const blend = Math.min(1, (time - offset) / Math.min(45, (cues[i]?.[0] ?? offset + 45) - offset));
   return Array.from({ length: 5 }, (_, index) => {
     const from = previous[index] ?? 0;
@@ -58,33 +74,53 @@ function mouthAt(cues, time) {
   });
 }
 
-function drawMouth(ctx, x, y, [width, opening, teeth, tongue = 0, round = 0], smile, lipColors) {
+function drawMouth(ctx, x, y, [width, opening, teeth, tongue = 0, round = 0], smile, lipColors, { scale = [.8, .8], fullLips = false }) {
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(.8, .8);
+  ctx.scale(...scale);
   const height = opening * (.52 + round * .14);
-  const corner = -2;
-  const rightCorner = corner - smile * 7 * (1 - round);
-  const lipPaint = ctx.createLinearGradient(0, -height - 6, 0, height + 8);
+  const corner = fullLips ? -4 * (1 - round) : -2;
+  const leftCorner = corner - smile * (fullLips ? 3 : 7) * (1 - round);
+  const upperLip = fullLips ? 12 + height * (.38 + round * .44) : height + 8;
+  const lowerLip = fullLips ? 27 + height * .9 : height + 11;
+  const lipPaint = ctx.createLinearGradient(0, -upperLip, 0, lowerLip);
   lipPaint.addColorStop(0, lipColors.upper);
   lipPaint.addColorStop(.48, lipColors.upper);
   lipPaint.addColorStop(1, lipColors.lower);
   ctx.fillStyle = lipPaint;
 
   const outer = new Path2D();
-  outer.moveTo(-width, rightCorner);
-  outer.bezierCurveTo(-width * .75, -height - 8, width * .75, -height - 8, width, corner);
-  outer.bezierCurveTo(width * .72, height + 11, -width * .72, height + 11, -width, corner);
+  outer.moveTo(-width, leftCorner);
+  if (fullLips) {
+    const bow = -upperLip + 3 * (1 - round);
+    outer.bezierCurveTo(-width * .62, -upperLip * .54, -width * .32, -upperLip - 2, 0, bow);
+    outer.bezierCurveTo(width * .32, -upperLip - 2, width * .62, -upperLip * .54, width, corner);
+  } else {
+    outer.bezierCurveTo(-width * .75, -upperLip, width * .75, -upperLip, width, corner);
+  }
+  const lowerCurveWidth = width * (fullLips ? .84 : .72);
+  outer.bezierCurveTo(lowerCurveWidth, lowerLip, -lowerCurveWidth, lowerLip, -width, fullLips ? leftCorner : corner);
   ctx.fill(outer);
 
-  const horizontal = width * (.88 - .16 * round);
+  if (fullLips) {
+    const gloss = new Path2D();
+    gloss.moveTo(-width * .29, lowerLip * .59);
+    gloss.quadraticCurveTo(0, lowerLip * .72, width * .26, lowerLip * .59);
+    ctx.strokeStyle = 'rgba(255, 221, 203, .34)';
+    ctx.lineWidth = 1.8;
+    ctx.lineCap = 'round';
+    ctx.stroke(gloss);
+  }
+
+  const horizontal = width * ((fullLips ? .78 : .88) - .16 * round);
   const tipY = corner * (1 - round) + round;
-  const rightTipY = rightCorner * (1 - round) + round;
-  const controlX = horizontal * (.33 + .22 * round);
+  const leftTipY = leftCorner * (1 - round) + round;
+  const controlX = horizontal * (.33 + (fullLips ? .46 : .22) * round);
+  const innerTop = -height * (fullLips ? .63 + round * .55 : 1.28);
   const inside = new Path2D();
-  inside.moveTo(-horizontal, rightTipY);
-  inside.bezierCurveTo(-controlX, -height * 1.28, controlX, -height * 1.28, horizontal, tipY);
-  inside.bezierCurveTo(controlX, height * (1.65 - .30 * round), -controlX, height * (1.65 - .30 * round), -horizontal, tipY);
+  inside.moveTo(-horizontal, leftTipY);
+  inside.bezierCurveTo(-controlX, innerTop, controlX, innerTop, horizontal, tipY);
+  inside.bezierCurveTo(controlX, height * (1.65 - .30 * round), -controlX, height * (1.65 - .30 * round), -horizontal, fullLips ? leftTipY : tipY);
   ctx.clip(inside);
   const innerPaint = ctx.createLinearGradient(0, -height, 0, height + 1);
   innerPaint.addColorStop(0, '#6d352b');
@@ -98,11 +134,22 @@ function drawMouth(ctx, x, y, [width, opening, teeth, tongue = 0, round = 0], sm
     ctx.fill();
   }
   if (teeth > 1) {
-    ctx.fillStyle = '#ffecda';
+    ctx.fillStyle = fullLips ? '#fff1e5' : '#ffecda';
     ctx.beginPath();
-    ctx.moveTo(-width * .64, -height);
-    ctx.quadraticCurveTo(0, -height * 1.4, width * .64, -height);
-    ctx.quadraticCurveTo(0, teeth, -width * .64, -height);
+    if (fullLips) {
+      const toothWidth = horizontal * .88;
+      const top = innerTop - 3;
+      const edge = Math.min(leftTipY, tipY) + teeth * .18;
+      ctx.moveTo(-toothWidth, top);
+      ctx.lineTo(toothWidth, top);
+      ctx.lineTo(toothWidth, edge);
+      ctx.quadraticCurveTo(0, edge + teeth * 1.55, -toothWidth, edge);
+      ctx.closePath();
+    } else {
+      ctx.moveTo(-width * .64, -height);
+      ctx.quadraticCurveTo(0, -height * 1.4, width * .64, -height);
+      ctx.quadraticCurveTo(0, teeth, -width * .64, -height);
+    }
     ctx.fill();
   }
   ctx.restore();
@@ -112,9 +159,10 @@ function callState(state, track) {
   const stage = $(active ? '#call-stage' : '#partner-preview');
   stage.dataset.state = state;
   cancelAnimationFrame(mouthFrame);
-  stage.classList.remove('emma-mouth-active');
-  if (state === 'speaking' && stage.dataset.voice === 'Emma' && track?.cues.length && !reducedMotion.matches) {
-    animateEmmaMouth(stage, track);
+  stage.classList.remove('mouth-active');
+  const rig = talkingPortraits[stage.dataset.voice];
+  if (state === 'speaking' && rig && track?.cues.length && !reducedMotion.matches) {
+    animatePortraitMouth(stage, track, rig);
   }
 }
 
@@ -203,32 +251,41 @@ function moveEmmaGaze(context, eyes, progress) {
   }
 }
 
-async function animateEmmaMouth(stage, track) {
-  try { await emmaPortrait.decode(); } catch { return; }
-  if (track.signal.aborted || stage.dataset.state !== 'speaking' || stage.dataset.voice !== 'Emma') return;
+async function animatePortraitMouth(stage, track, rig) {
+  try { await rig.image.decode(); } catch { return; }
+  if (track.signal.aborted || stage.dataset.state !== 'speaking' || talkingPortraits[stage.dataset.voice] !== rig) return;
 
-  const canvas = stage.querySelector('.emma-motion');
+  const canvas = stage.querySelector('.avatar-motion');
   const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) return;
 
   canvas.width = 561;
   canvas.height = 701;
-  context.drawImage(emmaPortrait, 0, 0, canvas.width, canvas.height);
+  context.drawImage(rig.image, 0, 0, canvas.width, canvas.height);
 
-  const expression = emmaExpressions[stage.dataset.expression] ?? emmaExpressions.thoughtful;
-  const brows = [captureBrow(context, 202, 174, 66, 38), captureBrow(context, 290, 168, 77, 44)];
-  const eyeRoll = stage.dataset.expression === 'eyeRoll';
+  const isEmma = stage.dataset.voice === 'Emma';
+  const expression = isEmma ? emmaExpressions[stage.dataset.expression] ?? emmaExpressions.thoughtful
+    : { brows: [5, 5], smile: .36 };
+  const browRegions = isEmma ? [[202, 174, 66, 38], [290, 168, 77, 44]]
+    : [[229, 178, 55, 35], [302, 174, 65, 40]];
+  const brows = browRegions.map((region) => captureBrow(context, ...region));
+  const eyeRoll = isEmma && stage.dataset.expression === 'eyeRoll';
   const eyes = eyeRoll ? captureEmmaEyes(context) : null;
   let eyesNeedReset = false;
   let lastStrength = -1;
-  const mouthX = Math.round(canvas.width * .5);
-  const mouthY = Math.round(canvas.height * .439);
-  const width = 94;
-  const height = 44;
+  const mouthX = Math.round(canvas.width * rig.x);
+  const mouthY = Math.round(canvas.height * rig.y);
+  const [width, height] = rig.patch ?? [94, 44];
   const left = mouthX - width / 2;
   const top = mouthY - height / 2;
   const originalLips = context.getImageData(left, top, width, height);
   const skin = context.getImageData(left, top, width, height);
+  const restPatch = rig.fullLips ? document.createElement('canvas') : null;
+  if (restPatch) {
+    restPatch.width = width;
+    restPatch.height = height;
+    restPatch.getContext('2d').putImageData(originalLips, 0, 0);
+  }
   const sampleLip = (offsetY) => {
     const index = ((height / 2 + offsetY) * width + width / 2) * 4;
     return 'rgb(' + Array.from(originalLips.data.subarray(index, index + 3)).join(',') + ')';
@@ -250,11 +307,11 @@ async function animateEmmaMouth(stage, track) {
       }
     }
   }
-  stage.classList.add('emma-mouth-active');
+  stage.classList.add('mouth-active');
 
   function paint() {
     if (track.signal.aborted || stage.dataset.state !== 'speaking' || reducedMotion.matches) {
-      stage.classList.remove('emma-mouth-active');
+      stage.classList.remove('mouth-active');
       return;
     }
     const elapsed = track.audio.currentTime;
@@ -274,9 +331,17 @@ async function animateEmmaMouth(stage, track) {
         eyesNeedReset = false;
       }
     }
-    const mouth = mouthAt(track.cues, elapsed * 1000);
+    const mouth = mouthAt(track.cues, elapsed * 1000, isEmma ? mouths : avaMouths);
     context.putImageData(mouth[1] < 1 ? originalLips : skin, left, top);
-    if (mouth[1] >= 1) drawMouth(context, mouthX, mouthY, mouth, expression.smile * strength, lipColors);
+    if (mouth[1] >= 1) {
+      drawMouth(context, mouthX, mouthY, mouth, expression.smile * strength * (rig.softness ?? 1), lipColors, rig);
+      if (restPatch && mouth[1] < 5) {
+        context.save();
+        context.globalAlpha = (5 - mouth[1]) / 4;
+        context.drawImage(restPatch, left, top);
+        context.restore();
+      }
+    }
     mouthFrame = requestAnimationFrame(paint);
   }
 
@@ -306,9 +371,12 @@ function element(tag, content, className) {
 
 for (const slot of document.querySelectorAll('.avatar-slot')) {
   slot.append($('#avatar-template').content.cloneNode(true));
-  const motion = element('canvas', '', 'emma-motion');
+  const motion = element('canvas', '', 'avatar-motion');
   motion.setAttribute('aria-hidden', 'true');
-  slot.querySelector('.avatar').append(motion, element('i', '', 'emma-blink'));
+  const avaBlink = element('img', '', 'ava-blink');
+  avaBlink.alt = '';
+  avaBlink.src = '/assets/Ava-blink.svg';
+  slot.querySelector('.avatar').append(motion, element('i', '', 'emma-blink'), avaBlink, element('i', '', 'guy-blink'));
 }
 for (const item of voices) {
   const card = element('article', '', 'partner-card');
@@ -322,7 +390,9 @@ for (const item of voices) {
   count.dataset.count = item.name;
   const label = element('span', '', 'partner-label');
   label.append(element('strong', item.name), element('span', item.personality));
-  select.append(portrait, count, label);
+  const blink = element('span', '', 'partner-blink');
+  blink.setAttribute('aria-hidden', 'true');
+  select.append(portrait, blink, count, label);
   select.onclick = () => {
     stopSpeaking();
     voice = item;
@@ -353,8 +423,9 @@ for (const item of voices) {
   if (item.previewOnly) preview.title = 'Milo’s voice is coming later';
   preview.onclick = () => {
     showPreview(item);
-    const sample = item.name === 'Emma' ? 'Hi! Maybe we could go for coffee.' : 'Hi, I’m ' + item.name + '. Glad to meet you.';
-    speak(sample, item.name, $('#preview-status'), item.name === 'Emma');
+    const sample = item.name === 'Emma' ? 'Hi! Maybe we could go for coffee.'
+      : item.name === 'Ava' ? avaOpening : 'Hi, I’m ' + item.name + '. Glad to meet you.';
+    speak(sample, item.name, $('#preview-status'), { preview: true });
   };
   card.dataset.partner = item.name;
   card.append(select, favorite, preview);
@@ -396,7 +467,14 @@ function stopSpeaking() {
   $('#preview-status').textContent = '';
 }
 
-async function speak(text, name, status, rhubarbPreview = false, smirk = false) {
+const avaOpening = "Hi, I'm Ava. Glad to meet you!";
+const avaGreeting = fetch('/assets/Ava-greeting.json')
+  .then((response) => response.ok ? response.json() : null)
+  .catch(() => null);
+
+async function speak(text, name, status, { preview = false, smirk = false } = {}) {
+  const rhubarbPreview = preview && name === 'Emma';
+  const bundledClip = rhubarbPreview ? '/assets/Emma-rhubarb-demo.json' : null;
   stopRecognition();
   stopSpeaking();
   const request = new AbortController();
@@ -408,14 +486,17 @@ async function speak(text, name, status, rhubarbPreview = false, smirk = false) 
     : smirk || rhubarbPreview ? 'smirk'
     : stage.dataset.emote === 'wave' ? 'greeting'
     : stage.dataset.emote === 'shrug' ? 'thoughtful' : 'encouraging';
-  status.textContent = 'Loading ' + name + '’s voice…';
+  const isAvaGreeting = name === 'Ava' && text === avaOpening;
+  if (!isAvaGreeting && !bundledClip) status.textContent = 'Loading ' + name + '’s voice…';
   try {
-    const response = rhubarbPreview ? await fetch('/assets/Emma-rhubarb-demo.json', { signal: request.signal }) : await fetch('/api/speech', {
+    const cached = isAvaGreeting ? await avaGreeting : null;
+    if (request.signal.aborted) return;
+    const response = cached ? null : bundledClip ? await fetch(bundledClip, { signal: request.signal }) : await fetch('/api/speech', {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ text, voice: name }), signal: request.signal,
+      body: JSON.stringify({ text, voice: name, ...(name === 'Ava' && { lipSync: 'word' }) }), signal: request.signal,
     });
-    if (!response.ok) throw new Error('Speech unavailable');
-    const data = response.headers.get('Content-Type')?.includes('application/json') ? await response.json() : null;
+    if (response && !response.ok) throw new Error('Speech unavailable');
+    const data = cached ?? (response.headers.get('Content-Type')?.includes('application/json') ? await response.json() : null);
     const audio = data
       ? new Blob([Uint8Array.from(atob(data.audio), (byte) => byte.charCodeAt(0))], { type: 'audio/mpeg' })
       : await response.blob();
@@ -515,10 +596,11 @@ $('#start').onclick = () => {
   $('#send').disabled = false;
   location.hash = 'conversation';
   route();
-  appendTurn('partner', openActivity.opening);
+  const opening = voice.name === 'Ava' ? avaOpening : openActivity.opening;
+  appendTurn('partner', opening);
   tick();
   timer = setInterval(tick, 250);
-  speak(openActivity.opening, voice.name, $('#speech-status'));
+  speak(opening, voice.name, $('#speech-status'));
   $('#session-title').tabIndex = -1;
   $('#session-title').focus();
 };
@@ -608,7 +690,7 @@ $('#composer').onsubmit = (event) => {
   const count = active.messages.filter((message) => message.role === 'user').length;
   const reply = localPrompt(text, activity, count, active.voice);
   appendTurn('partner', reply);
-  speak(reply, active.voice, $('#speech-status'), false, count % 3 === 0);
+  speak(reply, active.voice, $('#speech-status'), { smirk: count % 3 === 0 });
 };
 
 function finish(expired = false) {
