@@ -83,17 +83,17 @@ audio{display:block;max-width:100%;width:270px;margin-top:7px}
 @media(prefers-reduced-motion:reduce){.mouth-active .avatar-motion{animation:none}}
 /* Practice dashboard */
 .dashboard-only{display:none}
-.layout:has(#practice:not([hidden])){grid-template-columns:clamp(190px,16.6vw,278px) minmax(0,1fr);background:#fbf9f2;color:#2a2421}
-.layout:has(#practice:not([hidden])) .topbar{display:none}
-.layout:has(#practice:not([hidden])) .content{max-width:1600px;padding:clamp(35px,4.7vw,80px) clamp(20px,2.2vw,38px) 48px}
-.layout:has(#practice:not([hidden])) .sidebar{background:#fff;color:#2a2421;border-color:#edeae1;padding:34px clamp(12px,1.4vw,24px);position:sticky;top:0;height:100dvh}
-.layout:has(#practice:not([hidden])) .brand{font-size:clamp(24px,2vw,34px);padding:0 13px;letter-spacing:-.035em}
-.layout:has(#practice:not([hidden])) nav{margin-top:58px}
-.layout:has(#practice:not([hidden])) nav a,.layout:has(#practice:not([hidden])) .sidebar button{min-height:48px;color:#2a2421;font-size:clamp(14px,1.3vw,21px);padding:8px 14px;gap:12px}
-.layout:has(#practice:not([hidden])) nav a[aria-current=page]{background:#f8f0dd;color:#2a2421}
+.layout:has(:is(#practice,#reflection,#history):not([hidden])){grid-template-columns:clamp(190px,16.6vw,278px) minmax(0,1fr);background:#fbf9f2;color:#2a2421}
+.layout:has(:is(#practice,#reflection,#history):not([hidden])) .topbar{display:none}
+.layout:has(:is(#practice,#reflection,#history):not([hidden])) .content{max-width:1600px;padding:clamp(35px,4.7vw,80px) clamp(20px,2.2vw,38px) 48px}
+.layout:has(:is(#practice,#reflection,#history):not([hidden])) .sidebar{background:#fff;color:#2a2421;border-color:#edeae1;padding:34px clamp(12px,1.4vw,24px);position:sticky;top:0;height:100dvh}
+.layout:has(:is(#practice,#reflection,#history):not([hidden])) .brand{font-size:clamp(24px,2vw,34px);padding:0 13px;letter-spacing:-.035em}
+.layout:has(:is(#practice,#reflection,#history):not([hidden])) nav{margin-top:58px}
+.layout:has(:is(#practice,#reflection,#history):not([hidden])) nav a,.layout:has(:is(#practice,#reflection,#history):not([hidden])) .sidebar button{min-height:48px;color:#2a2421;font-size:clamp(14px,1.3vw,21px);padding:8px 14px;gap:12px}
+.layout:has(:is(#practice,#reflection,#history):not([hidden])) nav a[aria-current=page]{background:#f8f0dd;color:#2a2421}
 .sidebar svg,#practice svg{width:1.25em;height:1.25em;flex:none}
-.layout:has(#practice:not([hidden])) .sidebar button{display:flex;width:100%;align-items:center;background:none;border:0;text-align:left;opacity:1;cursor:default;font:inherit;font-size:clamp(14px,1.3vw,21px)}
-.layout:has(#practice:not([hidden])) .sidebar-account{display:grid;border-top:1px solid #eeeae2;margin: auto 12px 6px;padding-top:12px}
+.layout:has(:is(#practice,#reflection,#history):not([hidden])) .sidebar button{display:flex;width:100%;align-items:center;background:none;border:0;text-align:left;opacity:1;cursor:default;font:inherit;font-size:clamp(14px,1.3vw,21px)}
+.layout:has(:is(#practice,#reflection,#history):not([hidden])) .sidebar-account{display:grid;border-top:1px solid #eeeae2;margin: auto 12px 6px;padding-top:12px}
 #practice{--dashboard-ink:#2a2421;--dashboard-fill:#f8f2e3;--dashboard-action:#44382c;color-scheme:light}
 #practice h1,#practice h2{font-size:clamp(23px,2vw,34px);line-height:1.15;letter-spacing:-.035em;margin:0 0 22px}
 .partner-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1vw,17px)}
@@ -144,12 +144,12 @@ audio{display:block;max-width:100%;width:270px;margin-top:7px}
 .recent-row a{text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 @media(max-width:1050px){.partner-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){
-  .layout:has(#practice:not([hidden])) .sidebar{position:static;height:auto;display:grid;gap:8px;padding:14px 14px 8px}
-  .layout:has(#practice:not([hidden])) .brand{padding:0}
-  .layout:has(#practice:not([hidden])) nav{display:flex;flex-wrap:wrap;margin:0;gap:3px}
-  .layout:has(#practice:not([hidden])) nav a,.layout:has(#practice:not([hidden])) .sidebar button{font-size:12px;min-height:34px;padding:4px 7px;gap:4px;width:auto}
-  .layout:has(#practice:not([hidden])) .sidebar-account{display:flex;margin:0;padding:0;border:0}
-  .layout:has(#practice:not([hidden])) .content{padding:21px 14px 30px}
+  .layout:has(:is(#practice,#reflection,#history):not([hidden])) .sidebar{position:static;height:auto;display:grid;gap:8px;padding:14px 14px 8px}
+  .layout:has(:is(#practice,#reflection,#history):not([hidden])) .brand{padding:0}
+  .layout:has(:is(#practice,#reflection,#history):not([hidden])) nav{display:flex;flex-wrap:wrap;margin:0;gap:3px}
+  .layout:has(:is(#practice,#reflection,#history):not([hidden])) nav a,.layout:has(:is(#practice,#reflection,#history):not([hidden])) .sidebar button{font-size:12px;min-height:34px;padding:4px 7px;gap:4px;width:auto}
+  .layout:has(:is(#practice,#reflection,#history):not([hidden])) .sidebar-account{display:flex;margin:0;padding:0;border:0}
+  .layout:has(:is(#practice,#reflection,#history):not([hidden])) .content{padding:21px 14px 30px}
   #practice h1,#practice h2{margin-bottom:12px}
   .partner-label{padding-left:7px;padding-right:33px}
   .partner-play,.partner-favorite{width:27px;height:27px;right:6px;font-size:12px}
@@ -173,6 +173,64 @@ audio{display:block;max-width:100%;width:270px;margin-top:7px}
 #practice:has(#partner-preview[data-state=speaking]) #preview-status{
   position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
 }
+/* Session feedback */
+#reflection{max-width:1060px;color:#2a2421;color-scheme:light}
+.feedback-back{display:inline-flex;align-items:center;min-height:44px;color:#625243;text-underline-offset:4px}
+.feedback-header{display:flex;align-items:center;gap:clamp(14px,3vw,30px);padding:clamp(18px,3vw,34px);margin:10px 0 22px;background:#f5ecd8;border:1px solid #e9dec7;border-radius:24px}
+.feedback-portrait{width:clamp(62px,8vw,108px);aspect-ratio:1;object-fit:cover;object-position:center top;border-radius:18px;flex:none}
+.feedback-header h1{font-size:clamp(26px,3.5vw,44px);letter-spacing:-.04em;line-height:1.12}
+.feedback-header p{margin-top:8px;color:#625243;overflow-wrap:anywhere}
+.feedback-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.feedback-grid .reflection-panel,.feedback-transcript{background:#fffdf8;border:1px solid #e9e1d1;border-radius:18px;padding:clamp(16px,2vw,24px)}
+.feedback-grid h2{font-size:clamp(17px,1.6vw,22px);line-height:1.25;margin-bottom:8px}
+.feedback-grid p{color:#62564b;line-height:1.55}
+.feedback-grid .reflection-panel:last-child{background:#f8f2e3}
+.feedback-transcript summary{font-weight:650}
+#saved-transcript .message>span{color:#62564b}
+#saved-transcript .message p{background:#f5ecd8;color:#30251d}
+#saved-transcript .message.user p{background:#44382c;color:#fff9e9}
+.feedback-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.feedback-actions button{min-height:48px;padding:9px 16px;border:1px solid #8b7964;border-radius:12px;background:#fffdf8;color:#44382c;font-weight:700}
+.feedback-actions button:hover{background:#f5ecd8}
+#pin-status:not(:empty){margin-top:8px;color:#62564b}
+.feedback-actions .primary{background:#44382c;color:#fff9e9;border-radius:12px;min-height:48px}
+.feedback-actions .primary:hover{background:#5d4b3a}
+#history .choices{display:grid;grid-template-columns:1fr;gap:12px;max-width:1060px}
+#history .panel{background:#fffdf8;border-color:#e9e1d1;color:#2a2421}
+#history .panel p,#history .history-entry a{color:#625243}
+#history .history-entry a{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:620px){.feedback-grid{grid-template-columns:1fr}.feedback-actions>*{width:100%}}
+
+.layout:has(#reflection:not([hidden])){height:100dvh;min-height:0;overflow:hidden}
+.layout:has(#reflection:not([hidden]))>main{min-height:0}
+.layout:has(#reflection:not([hidden])) .content{
+  box-sizing:border-box;height:100%;min-height:0;
+  padding-block:clamp(10px,2.4dvh,24px);
+}
+#reflection:not([hidden]){display:flex;flex-direction:column;gap:clamp(7px,1.2dvh,14px);height:100%;min-height:0}
+.feedback-back{align-self:flex-start;min-height:30px;flex:none}
+.feedback-header{flex:none;margin:0;padding:clamp(10px,2dvh,20px)}
+.feedback-portrait{width:clamp(48px,9dvh,80px)}
+.feedback-header h1{font-size:clamp(24px,4dvh,36px)}
+.feedback-header p{margin-top:4px}
+.feedback-grid{min-height:0;overflow:auto;gap:10px}
+.feedback-grid .reflection-panel,.feedback-transcript{padding:clamp(10px,1.8dvh,18px)}
+.feedback-grid h2{margin:0 0 6px}
+.feedback-grid p{margin:0;line-height:1.45}
+.feedback-transcript{flex:none;margin:0}
+#saved-transcript{max-height:min(24dvh,230px);overflow:auto;overscroll-behavior:contain}
+.feedback-actions{flex:none;margin:0}
+#pin-status{margin:0}
+#pin-status:empty{display:none}
+@media(max-width:700px){
+  .layout:has(#reflection:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+}
+@media(max-width:620px){
+  .feedback-actions{flex-wrap:nowrap}
+  .feedback-actions>*{width:auto;flex:1;white-space:normal;text-align:center}
+  .feedback-actions .primary{gap:6px}
+}
+
 /* Talking page */
 .layout:has(#conversation:not([hidden])){grid-template-columns:clamp(190px,16.6vw,278px) minmax(0,1fr);background:#fbf9f2;color:#2a2421}
 .layout:has(#conversation:not([hidden])) .topbar{display:none}
@@ -257,13 +315,13 @@ audio{display:block;max-width:100%;width:270px;margin-top:7px}
 }
 /* Wide Practice layout follows the compact dashboard reference. */
 @media(min-width:1051px){
-  .layout:has(#practice:not([hidden])){grid-template-columns:clamp(190px,13.84vw,255px) minmax(0,1fr)}
-  .layout:has(#practice:not([hidden])) .content{max-width:1600px;padding:clamp(42px,4.2vw,78px) clamp(27px,4.35vw,81px) 44px}
-  .layout:has(#practice:not([hidden])) .sidebar{padding:36px clamp(13px,1vw,19px) 31px}
-  .layout:has(#practice:not([hidden])) .brand{font-size:clamp(24px,1.75vw,32px);padding-inline:12px}
-  .layout:has(#practice:not([hidden])) nav{margin-top:52px;gap:5px}
-  .layout:has(#practice:not([hidden])) nav a,.layout:has(#practice:not([hidden])) .sidebar button{min-height:45px;font-size:clamp(15px,1.08vw,20px);gap:12px}
-  .layout:has(#practice:not([hidden])) .sidebar-account{margin-bottom:0;padding-top:11px}
+  .layout:has(:is(#practice,#reflection,#history):not([hidden])){grid-template-columns:clamp(190px,13.84vw,255px) minmax(0,1fr)}
+  .layout:has(:is(#practice,#reflection,#history):not([hidden])) .content{max-width:1600px;padding:clamp(42px,4.2vw,78px) clamp(27px,4.35vw,81px) 44px}
+  .layout:has(:is(#practice,#reflection,#history):not([hidden])) .sidebar{padding:36px clamp(13px,1vw,19px) 31px}
+  .layout:has(:is(#practice,#reflection,#history):not([hidden])) .brand{font-size:clamp(24px,1.75vw,32px);padding-inline:12px}
+  .layout:has(:is(#practice,#reflection,#history):not([hidden])) nav{margin-top:52px;gap:5px}
+  .layout:has(:is(#practice,#reflection,#history):not([hidden])) nav a,.layout:has(:is(#practice,#reflection,#history):not([hidden])) .sidebar button{min-height:45px;font-size:clamp(15px,1.08vw,20px);gap:12px}
+  .layout:has(:is(#practice,#reflection,#history):not([hidden])) .sidebar-account{margin-bottom:0;padding-top:11px}
   #practice h1,#practice h2{font-size:clamp(23px,1.75vw,32px);margin-bottom:19px}
   #practice .partner-card{border-width:2px;border-radius:clamp(15px,1.23vw,23px)}
   #practice .partner-label{min-height:clamp(65px,4.44vw,82px);padding:8px 44px 10px 11px}

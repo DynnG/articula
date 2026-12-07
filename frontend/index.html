@@ -21,9 +21,9 @@
   <aside class="sidebar">
     <a class="brand" href="#practice">Articula</a>
     <nav aria-label="Workspace">
-      <a href="#practice" data-page="practice"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M21 11a8 8 0 0 1-8 8H9l-5 3 1-5a8 8 0 1 1 16-6Z"/></svg> Practice</a>
+      <a href="#practice" data-page="practice"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M8 4h8a5 5 0 0 1 5 5v3a5 5 0 0 1-5 5h-5l-5 3v-3.5A5 5 0 0 1 3 12V9a5 5 0 0 1 5-5Z"/><path d="M8 9h8m-8 4h5"/></svg> Practice</a>
       <a href="#history" data-page="history"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> Session history</a>
-      <button class="dashboard-only" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M15 3l6 6-4 1-3 4v4l-8-8h4l4-3 1-4ZM10 14l-6 6"/></svg> Pinned conversations</button>
+      <a href="#pinned" data-page="pinned"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M15 3l6 6-4 1-3 4v4l-8-8h4l4-3 1-4ZM10 14l-6 6"/></svg> Pinned conversations</a>
     </nav>
     <div class="sidebar-account dashboard-only">
       <button disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2Z"/></svg> Profile</button>
@@ -80,14 +80,25 @@
         </div>
       </section>
       <section id="history" class="view" hidden>
-        <div class="page-heading"><div class="eyebrow"><span></span> YOUR PRACTICE</div><h1>Session history<span>.</span></h1><p>Revisit conversations and reflection notes saved in this browser.</p></div>
+        <div class="page-heading"><h1 id="history-heading">Session history</h1><p id="history-description">Revisit conversations and reflection notes saved in this browser.</p></div>
         <div id="history-list" class="choices"></div>
       </section>
       <section id="reflection" class="view" hidden>
-        <div class="page-heading"><a href="#history">← Session history</a><h1>Session reflection<span>.</span></h1><p id="reflection-meta"></p></div>
-        <div id="reflection-parts" class="setup"></div>
-        <details class="panel"><summary>Read session transcript</summary><div id="saved-transcript"></div></details>
-        <div class="start-row"><a class="primary" href="#practice">Start a new session ↗</a></div>
+        <a class="feedback-back" href="#history">← Session history</a>
+        <header class="feedback-header">
+          <img id="reflection-portrait" class="feedback-portrait" alt="">
+          <div>
+            <h1>Session feedback</h1>
+            <p id="reflection-meta"></p>
+          </div>
+        </header>
+        <div id="reflection-parts" class="feedback-grid"></div>
+        <details class="feedback-transcript"><summary>Read session transcript</summary><div id="saved-transcript"></div></details>
+        <div class="feedback-actions">
+          <a class="primary" href="#practice">Start a new session <span aria-hidden="true">→</span></a>
+          <button id="pin-conversation" type="button">Pin conversation</button>
+        </div>
+        <p id="pin-status" role="status"></p>
       </section>
     </div>
   </main>

@@ -26,6 +26,7 @@ function store(key, value) {
 let voice = voices.find(({name}) => name === read('articula.voice')) ?? voices[0];
 let favorites = read('articula.favorites', ['Ava']);
 let sessions = read('articula.sessions', []);
+let pinnedSessions = read('articula.pinnedSessions', []);
 let active;
 let reflection;
 let timer;
@@ -545,15 +546,18 @@ function route() {
   const hash = location.hash.slice(1);
   const requested = hash.startsWith('reflection/') ? 'reflection' : hash;
   if (requested === 'reflection') reflection = sessions.find((session) => session.id === hash.split('/')[1]);
-  const page = active ? 'conversation' : requested === 'history' || (requested === 'reflection' && reflection) ? requested : 'practice';
+  const page = active ? 'conversation'
+    : requested === 'pinned' || requested === 'history' ? 'history'
+    : requested === 'reflection' && reflection ? 'reflection' : 'practice';
+  const pinnedOnly = page === 'history' && requested === 'pinned';
   for (const section of document.querySelectorAll('.view')) section.hidden = section.id !== page;
   for (const link of document.querySelectorAll('nav a')) {
-    const selected = link.dataset.page === (page === 'history' || page === 'reflection' ? 'history' : 'practice');
+    const selected = link.dataset.page === (pinnedOnly ? 'pinned' : page === 'history' || page === 'reflection' ? 'history' : 'practice');
     if (selected) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
   }
   $('#breadcrumb').textContent = {practice: 'Practice studio', history: 'Session history', conversation: 'Conversation', reflection: 'Session reflection'}[page];
   if (page === 'practice') updateDashboard();
-  if (page === 'history') renderHistory();
+  if (page === 'history') renderHistory(pinnedOnly);
   if (page === 'reflection') renderReflection();
 }
 
@@ -717,15 +721,19 @@ $('#type-reply').onclick = () => {
 
 function dateLabel(date) { return new Date(date).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }); }
 
-function renderHistory() {
+function renderHistory(pinnedOnly) {
   const list = $('#history-list');
+  const visibleSessions = pinnedOnly ? sessions.filter(({id}) => pinnedSessions.includes(id)) : sessions;
+  $('#history-heading').textContent = pinnedOnly ? 'Pinned conversations' : 'Session history';
+  $('#history-description').textContent = pinnedOnly ? '' : 'Revisit conversations and reflection notes saved in this browser.';
   list.replaceChildren();
-  if (!sessions.length) {
+  if (!visibleSessions.length) {
     const empty = element('div', '', 'panel');
-    empty.append(element('h2', 'No sessions yet'), element('p', 'Your completed conversations will appear here.'));
+    empty.append(element('h2', pinnedOnly ? 'No pinned conversations yet' : 'No sessions yet'),
+      element('p', pinnedOnly ? 'Pin a conversation from its feedback page.' : 'Your completed conversations will appear here.'));
     list.append(empty);
   }
-  for (const session of sessions) {
+  for (const session of visibleSessions) {
     const row = element('article', '', 'panel history-entry');
     const info = element('div', '');
     info.append(element('h2', session.topic), element('p', session.voice + ' · ' + dateLabel(session.date)));
@@ -750,10 +758,31 @@ function reformulate(text) {
 
 function renderReflection() {
   const session = reflection;
+  const pin = $('#pin-conversation');
+  const pinStatus = $('#pin-status');
+  const updatePin = () => {
+    pin.textContent = pinnedSessions.includes(session.id) ? 'Unpin conversation' : 'Pin conversation';
+  };
+  updatePin();
+  pinStatus.textContent = '';
+  pin.onclick = () => {
+    const pinned = pinnedSessions.includes(session.id);
+    const next = pinned ? pinnedSessions.filter((id) => id !== session.id) : [...pinnedSessions, session.id];
+    if (!store('articula.pinnedSessions', next)) {
+      pinStatus.textContent = 'Could not save the pin in this browser.';
+      return;
+    }
+    pinnedSessions = next;
+    updatePin();
+    pinStatus.textContent = pinned ? 'Conversation unpinned.' : 'Conversation pinned.';
+  };
   const activity = topics.find((item) => item.title === session.topic) ?? openActivity;
   const replies = session.messages.filter(({role}) => role === 'user').map(({text}) => text);
   const original = replies.find(reformulate);
   const duration = Math.floor(session.duration / 60) + 'm ' + (session.duration % 60) + 's';
+  const portrait = $('#reflection-portrait');
+  portrait.hidden = !voices.some(({name}) => name === session.voice);
+  if (!portrait.hidden) portrait.src = '/assets/partner-' + session.voice.toLowerCase() + '.webp';
   $('#reflection-meta').textContent = session.topic + ' · ' + session.voice + ' · ' + duration
     + (session.expired ? ' · Time limit reached' : '') + (saved ? '' : ' · Browser storage unavailable');
   const parts = [
@@ -763,7 +792,7 @@ function renderReflection() {
     ['Next practice', activity.practice],
   ];
   $('#reflection-parts').replaceChildren(...parts.map(([title, copy]) => {
-    const panel = element('article', '', 'panel reflection-panel');
+    const panel = element('article', '', 'reflection-panel');
     panel.append(element('h2', title), element('p', copy));
     return panel;
   }));
