@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Articula · English conversation practice</title>
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<template id="avatar-template">
+            <div class="avatar" aria-hidden="true">
+              <div class="avatar-halo"></div><div class="avatar-hair-back"></div>
+              <div class="avatar-shirt"></div><div class="avatar-neck"></div>
+              <div class="avatar-ear left"></div><div class="avatar-ear right"></div>
+              <div class="avatar-face"><i class="avatar-eye left"></i><i class="avatar-eye right"></i><i class="avatar-nose"></i><i class="avatar-mouth"></i></div>
+              <div class="avatar-fringe"></div>
+            </div>
+</template>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" href="#practice">Articula</a>
+    <nav aria-label="Workspace">
+      <a href="#practice" data-page="practice"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M21 11a8 8 0 0 1-8 8H9l-5 3 1-5a8 8 0 1 1 16-6Z"/></svg> Practice</a>
+      <a href="#history" data-page="history"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> Session history</a>
+      <button class="dashboard-only" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M15 3l6 6-4 1-3 4v4l-8-8h4l4-3 1-4ZM10 14l-6 6"/></svg> Pinned conversations</button>
+    </nav>
+    <div class="sidebar-account dashboard-only">
+      <button disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2Z"/></svg> Profile</button>
+      <button disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M10 3h4l1 3 3-1 2 3-2 3 2 3-2 4-3-1-1 4h-4l-1-4-3 1-2-4 2-3-2-3 2-3 3 1Z"/><circle cx="12" cy="12" r="3"/></svg> Settings</button>
+    </div>
+  </aside>
+  <main>
+    <header class="topbar"><span id="breadcrumb">Practice studio</span><span class="pill"><span class="status-dot"></span> ENGLISH · US</span></header>
+    <div class="content">
+      <section id="practice" class="view">
+        <h1>Choose your partner</h1>
+        <div id="voices" class="partner-grid" role="group" aria-label="Conversation partner"></div>
+        <div id="preview-status" role="status"></div>
+        <div id="partner-preview" data-voice="Ava" data-state="idle" aria-hidden="true"><div class="avatar-slot"></div></div>
+        <div class="dashboard-actions">
+          <button class="primary" id="start"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="m8 4 3 5-2 2c1 2 2 3 4 4l2-2 5 3-1 4C11 22 2 13 4 5Z"/></svg> Start talking</button>
+          <span class="dashboard-time"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 8 min per call</span>
+        </div>
+        <p class="dashboard-hint" id="dashboard-hint">Your partner says hi. You start the conversation.</p>
+        <section class="recent-sessions" aria-labelledby="recent-heading">
+          <h2 id="recent-heading">Recent sessions</h2>
+          <div class="recent-row">
+            <div><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M21 11a8 8 0 0 1-8 8H9l-5 3 1-5a8 8 0 1 1 16-6Z"/></svg> <strong id="recent-topic">No sessions yet</strong></div>
+            <a id="recent-link" hidden>View reflection <span aria-hidden="true">›</span></a>
+          </div>
+        </section>
+      </section>
+      <section id="conversation" class="view" hidden>
+        <div class="call-layout">
+          <div class="call-main">
+            <div class="call-stage" id="call-stage" data-voice="Ava" data-state="idle">
+              <header class="call-header">
+                <h1 id="session-title"></h1>
+                <div class="call-time" role="timer" aria-label="Time remaining"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><strong id="timer">08:00</strong></div>
+              </header>
+              <div class="avatar-slot"></div>
+              <p id="call-caption"></p>
+            </div>
+            <div class="call-controls">
+              <div><button type="button" class="call-button mic-button" id="mic" aria-label="Use microphone" aria-pressed="false"><span class="mic-icon" aria-hidden="true"></span></button><span id="mic-label">Microphone</span></div>
+              <button type="button" id="type-reply" aria-controls="composer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M21 11a8 8 0 0 1-8 8H9l-5 3 1-5a8 8 0 1 1 16-6Z"/></svg> Type a reply</button>
+              <div><button type="button" class="call-button hangup" id="end" aria-label="End conversation"><span class="phone-icon" aria-hidden="true"></span></button><span>End conversation</span></div>
+            </div>
+            <div id="speech-status" class="hint" role="status"></div>
+          </div>
+          <div class="conversation-panel">
+            <div id="transcript" role="log" aria-label="Conversation transcript"></div>
+            <form id="composer" hidden>
+              <label for="reply">Your reply</label>
+              <textarea id="reply" rows="2" maxlength="1200" placeholder="Type your reply in English"></textarea>
+              <div class="composer-actions"><button class="primary" id="send">Send reply</button></div>
+            </form>
+          </div>
+        </div>
+      </section>
+      <section id="history" class="view" hidden>
+        <div class="page-heading"><div class="eyebrow"><span></span> YOUR PRACTICE</div><h1>Session history<span>.</span></h1><p>Revisit conversations and reflection notes saved in this browser.</p></div>
+        <div id="history-list" class="choices"></div>
+      </section>
+      <section id="reflection" class="view" hidden>
+        <div class="page-heading"><a href="#history">← Session history</a><h1>Session reflection<span>.</span></h1><p id="reflection-meta"></p></div>
+        <div id="reflection-parts" class="setup"></div>
+        <details class="panel"><summary>Read session transcript</summary><div id="saved-transcript"></div></details>
+        <div class="start-row"><a class="primary" href="#practice">Start a new session ↗</a></div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

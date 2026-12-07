@@ -1,0 +1,6 @@
+.articula-deps/
+.venv/
+__pycache__/
+.env
+.env.*
+!.env.example
